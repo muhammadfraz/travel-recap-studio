@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Travel Recap Studio — 9:16 Google Maps Timeline Video</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050810;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    button, label, input, summary {
+      touch-action: manipulation;
+    }
+    .pill-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn.active {
+      background-color: #00f5d4;
+      color: #050810;
+      border-color: #00f5d4;
+      font-weight: 800;
+    }
+    .pill-btn:not(.active) {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border-color: #1e293b;
+      font-weight: 600;
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00f5d4;
+      border: 3px solid #050810;
+      box-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
+      cursor: pointer;
+    }
+    #cleanModal {
+      display: none;
+      pointer-events: none;
+    }
+    #cleanModal.open {
+      display: flex;
+      pointer-events: auto;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#050810] text-slate-100 pb-14">
+
+  <!-- Clean Fullscreen Modal (iPhone Screen Record Mode) -->
+  <div id="cleanModal" class="fixed inset-0 z-50 bg-black flex-col items-center justify-center select-none">
+    <div id="cleanCountdown" class="absolute top-10 left-1/2 -translate-x-1/2 z-10 px-5 py-2.5 rounded-full bg-slate-900/90 border border-slate-700 text-sm font-bold text-white whitespace-nowrap transition-opacity duration-300">
+      Starting in 3… (Tap anywhere to exit)
+    </div>
+    <div id="cleanCanvasHost" class="w-full h-full flex items-center justify-center"></div>
+  </div>
+
+  <!-- Single-Column Mobile-First Container -->
+  <div class="w-full max-w-md mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Header & Prominent Privacy Badge -->
+    <header class="text-center space-y-2.5">
+      <div class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 leading-snug">
+        <span>🔒</span>
+        <span>100% Private • Runs Locally in Your Browser • Your location data never leaves your device.</span>
+      </div>
+      <h1 class="text-2xl font-black tracking-tight text-white">Travel Recap Studio</h1>
+      <p class="text-xs text-slate-400">Turn your Google Maps Timeline into a 9:16 vertical travel video</p>
+    </header>
+
+    <!-- Collapsible Export Guide (iPhone & Android) -->
+    <details class="rounded-2xl bg-[#0b1120] border border-slate-800 overflow-hidden">
+      <summary class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none text-xs font-extrabold text-[#00f5d4]">
+        <span>📖 How to get your Google Maps Timeline.json (iPhone &amp; Android)</span>
+        <span class="accordion-chevron transition-transform duration-200 text-slate-400">▼</span>
+      </summary>
+      <div class="px-4 pb-4 pt-1 space-y-3 text-xs text-slate-300 border-t border-slate-800/80 leading-relaxed">
+        <div class="space-y-1">
+          <div class="font-extrabold text-white">📱 On iPhone (iOS)</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Open the <strong>Google Maps</strong> app and tap your <strong>Profile picture</strong> (top right).</li>
+            <li>Tap <strong>Your Timeline</strong> → tap the <strong>•••</strong> menu (top right).</li>
+            <li>Tap <strong>Location &amp; privacy settings</strong> → scroll down and tap <strong>Export Timeline data</strong>.</li>
+            <li>Save the <code class="text-[#00f5d4]">Timeline.json</code> file to your iPhone <strong>Files</strong> app, then upload it below.</li>
+          </ol>
+        </div>
+        <div class="space-y-1">
+          <div class="font-extrabold text-white">🤖 On Android</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Open phone <strong>Settings</strong> → <strong>Location</strong> → <strong>Location services</strong>.</li>
+            <li>Tap <strong>Timeline</strong> → <strong>Export Timeline data</strong>.</li>
+            <li>Save <code class="text-[#00f5d4]">Timeline.json</code> to your device storage, then upload it below.</li>
+          </ol>
+        </div>
+      </div>
+    </details>
+
+    <!-- Live 9:16 Canvas Preview -->
+    <section class="flex flex-col items-center">
+      <div id="previewCanvasHost" class="w-full max-w-[340px] rounded-2xl overflow-hidden border border-slate-800 bg-[#070b14] shadow-2xl" style="aspect-ratio: 9 / 16;">
+        <canvas id="recapCanvas" width="1080" height="1920" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Timeline Scrubber & Time Readout -->
+      <div class="w-full max-w-[340px] mt-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400 tabular-nums px-0.5">
+          <span id="timeCurrent">00:00.0</span>
+          <span id="timeTotal">00:25.0</span>
+        </div>
+        <input id="timeScrubber" type="range" min="0" max="1000" value="0" class="scrubber" aria-label="Timeline Scrubber" />
+      </div>
+    </section>
+
+    <!-- Primary Action Buttons -->
+    <section class="space-y-3">
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="playPauseBtn" type="button" class="col-span-2 min-h-[48px] rounded-xl bg-[#00f5d4] active:bg-[#00d9bc] text-[#050810] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
+          <span id="playPauseLabel">▶ Play Preview</span>
+        </button>
+        <button id="restartBtn" type="button" class="col-span-1 min-h-[48px] rounded-xl bg-slate-800 active:bg-slate-700 text-white font-bold text-sm border border-slate-700">
+          ↺ Restart
+        </button>
+      </div>
+
+      <button id="cleanModeBtn" type="button" class="w-full min-h-[50px] rounded-xl bg-emerald-600 active:bg-emerald-500 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+        <span>📱 Clean Fullscreen (iPhone Screen Record)</span>
+      </button>
+
+      <button id="exportBtn" type="button" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 active:opacity-90 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+        <span id="exportBtnLabel">⬇ Render &amp; Download Video (1080×1920)</span>
+      </button>
+
+      <!-- Export Progress -->
+      <div id="exportProgressBox" class="hidden rounded-xl bg-slate-900 border border-slate-700 p-3.5 space-y-2">
+        <div class="flex justify-between text-xs font-bold">
+          <span id="exportStatusText" class="text-[#00f5d4]">Rendering 1080×1920…</span>
+          <span id="exportPctText" class="text-white tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="exportProgressFill" class="h-full bg-[#00f5d4] w-0"></div>
+        </div>
+      </div>
+
+      <!-- iOS Fallback Banner -->
+      <div id="exportFallbackBanner" class="hidden rounded-xl bg-amber-950/70 border border-amber-500/50 p-3.5 text-xs text-amber-100 leading-relaxed">
+        <strong class="text-amber-300 block mb-1">Direct browser export isn't supported in this iOS WebView.</strong>
+        Tap <strong>Clean Fullscreen (iPhone Screen Record)</strong> above, then swipe down Control Center to screen-record the crisp 9:16 animation!
+      </div>
+    </section>
+
+    <!-- 1. File Upload & Demo Section -->
+    <section class="rounded-2xl bg-[#0b1120] border border-slate-800 p-4 space-y-3">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">1. Upload Your Timeline.json</h2>
+
+      <!-- Native file input with NO accept attribute so iOS Files never greys out .json -->
+      <label for="fileInput" class="w-full min-h-[50px] rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer px-4 text-center">
+        <span>📂 Choose Timeline.json from Device</span>
+        <input id="fileInput" type="file" class="hidden" />
+      </label>
+
+      <button id="sampleBtn" type="button" class="w-full min-h-[44px] rounded-xl bg-slate-900 active:bg-slate-800 border border-slate-700 text-[#00f5d4] font-bold text-xs px-3">
+        ⚡ Load Generic Demo (Edinburgh, Paris, Rome, NYC, Tokyo)
+      </button>
+
+      <!-- Live Summary Badge -->
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs space-y-1.5">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">File:</span>
+          <span id="statFile" class="font-bold text-white truncate">Demo 2026</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Total / Selected Entries:</span>
+          <span id="statEntries" class="font-semibold text-slate-200 tabular-nums">0 / 0</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Matched Trips:</span>
+          <span id="statTrips" class="font-bold text-[#00f5d4] tabular-nums">0 trips • 0 km</span>
+        </div>
+        <div id="statError" class="hidden pt-1 text-rose-400 font-semibold leading-snug"></div>
+      </div>
+    </section>
+
+    <!-- 2. Visited Cities (Tap to Rename or Hide) -->
+    <section class="rounded-2xl bg-[#0b1120] border border-slate-800 p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">2. Visited Cities (Tap to Rename / Hide)</h2>
+        <span id="cityListCount" class="text-[11px] font-bold text-[#00f5d4]">0 unique</span>
+      </div>
+      <div id="cityList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
+    </section>
+
+    <!-- 3. Detected Trips -->
+    <section class="rounded-2xl bg-[#0b1120] border border-slate-800 p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Detected Trips</h2>
+        <span id="tripListCount" class="text-[11px] font-bold text-slate-400">0 trips</span>
+      </div>
+      <div id="tripList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+    </section>
+
+    <!-- 4. Year, Camera, Labels & Video Options -->
+    <section class="rounded-2xl bg-[#0b1120] border border-slate-800 p-4 space-y-4">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">4. Year, Display &amp; Filters</h2>
+
+      <!-- Dynamic Year Selector Pills -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Select Year</div>
+        <div class="grid grid-cols-4 gap-2" id="yearPills"></div>
+      </div>
+
+      <!-- Labels Mode 3-Way Pills -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">City Labels &amp; Continent Side List</div>
+        <div class="grid grid-cols-3 gap-2" id="labelModePills">
+          <button type="button" data-val="both" class="pill-btn active rounded-xl border text-[11px] px-1">Map + Side List</button>
+          <button type="button" data-val="side" class="pill-btn rounded-xl border text-[11px] px-1">Side List Only</button>
+          <button type="button" data-val="map" class="pill-btn rounded-xl border text-[11px] px-1">Map Only</button>
+        </div>
+      </div>
+
+      <!-- Camera Mode Pills -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Camera Mode</div>
+        <div class="grid grid-cols-2 gap-2" id="cameraPills">
+          <button type="button" data-val="dynamic" class="pill-btn active rounded-xl border text-xs px-2">Dynamic Auto-Zoom</button>
+          <button type="button" data-val="static" class="pill-btn rounded-xl border text-xs px-2">Full Map (Static)</button>
+        </div>
+      </div>
+
+      <!-- Min Trip Distance Pills -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Min Trip Distance (from Home)</div>
+        <div class="grid grid-cols-3 gap-2" id="distancePills">
+          <button type="button" data-val="5" class="pill-btn rounded-xl border text-xs">All (&gt;5 km)</button>
+          <button type="button" data-val="25" class="pill-btn active rounded-xl border text-xs">25 km</button>
+          <button type="button" data-val="50" class="pill-btn rounded-xl border text-xs">50 km</button>
+          <button type="button" data-val="75" class="pill-btn rounded-xl border text-xs">75 km</button>
+          <button type="button" data-val="150" class="pill-btn rounded-xl border text-xs">150 km</button>
+        </div>
+      </div>
+
+      <!-- Duration Pills -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Video Duration</div>
+        <div class="grid grid-cols-4 gap-2" id="durationPills">
+          <button type="button" data-val="15" class="pill-btn rounded-xl border text-xs">15s</button>
+          <button type="button" data-val="25" class="pill-btn active rounded-xl border text-xs">25s</button>
+          <button type="button" data-val="35" class="pill-btn rounded-xl border text-xs">35s</button>
+          <button type="button" data-val="45" class="pill-btn rounded-xl border text-xs">45s</button>
+        </div>
+      </div>
+
+      <!-- Safe-Zone Guide Toggle Pill -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-300">Instagram Safe-Zone Guides</div>
+        <div class="grid grid-cols-2 gap-2" id="safeZonePills">
+          <button type="button" data-val="off" class="pill-btn active rounded-xl border text-xs">Safe Zones: OFF</button>
+          <button type="button" data-val="on" class="pill-btn rounded-xl border text-xs">Safe Zones: ON</button>
+        </div>
+      </div>
+
+      <!-- Privacy Rule Notice -->
+      <div class="rounded-xl bg-emerald-950/40 border border-emerald-800/50 p-3 text-[11px] text-emerald-200 leading-relaxed">
+        <strong class="text-emerald-300">Privacy Rule Active:</strong> Exact Home &amp; Work locations are never labelled, zoomed into, or listed, and every route segment within 5 km of Home is completely hidden.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * TRAVEL RECAP STUDIO — PUBLIC-READY 9:16 TIMELINE VIDEO GENERATOR
+     * 100% Client-Side • Zero Server Uploads • Offline Vector World Map
+     * ============================================================================
+     */
+
+    const CANVAS_W = 1080;
+    const CANVAS_H = 1920;
+    const HOME_MASK_KM = 5.0;
+    const OUTRO_SEC = 3.5;
+    const MIN_CAMERA_SPAN_DEG = 1.8;
+
+    const TRIP_COLORS = [
+      '#00f5d4', // cyan
+      '#ff2a85', // magenta
+      '#ffb703', // amber
+      '#10b981', // emerald
+      '#a855f7', // violet
+      '#fb7185', // coral
+      '#38bdf8', // sky blue
+      '#a3e635', // lime
+    ];
+
+    const CONTINENT_COLORS = {
+      'EUROPE': '#38bdf8',
+      'ASIA': '#fbbf24',
+      'AFRICA': '#fb7185',
+      'NORTH AMERICA': '#a855f7',
+      'SOUTH AMERICA': '#10b981',
+      'OCEANIA': '#00f5d4',
+    };
+
+    // ----------------------------------------------------------------------------
+    // HIGH-DETAIL EMBEDDED VECTOR WORLD MAP (UNTAINTED CANVAS, 100% OFFLINE)
+    // ----------------------------------------------------------------------------
+    const WORLD_POLYGONS = [
+      // Great Britain
+      [
+        [-5.70,50.07],[-5.15,50.00],[-4.15,50.35],[-3.50,50.45],[-2.95,50.70],[-2.00,50.60],
+        [-1.10,50.78],[0.25,50.75],[1.42,51.14],[1.44,51.38],[0.70,51.45],[1.15,51.85],
+        [1.75,52.48],[1.72,52.75],[0.95,52.96],[0.15,52.92],[0.30,53.30],[-0.15,53.65],
+        [-0.08,54.12],[-0.85,54.55],[-1.35,55.02],[-1.60,55.60],[-2.05,55.80],[-2.65,56.05],
+        [-3.20,56.00],[-2.60,56.28],[-2.78,56.46],[-2.10,57.15],[-1.78,57.68],[-3.10,57.70],
+        [-4.05,57.55],[-3.85,57.90],[-3.08,58.45],[-3.38,58.65],[-4.98,58.60],[-5.35,58.05],
+        [-5.75,57.50],[-5.95,56.75],[-5.50,56.35],[-5.68,55.30],[-4.95,55.00],[-4.85,54.65],
+        [-3.60,54.92],[-3.58,54.50],[-3.25,54.05],[-3.05,53.55],[-3.15,53.35],[-4.10,53.32],
+        [-4.72,52.80],[-4.08,52.52],[-4.75,52.08],[-5.30,51.85],[-5.10,51.62],[-4.20,51.58],
+        [-3.18,51.45],[-2.68,51.55],[-2.98,51.25],[-3.75,51.22],[-4.25,51.18],[-4.55,50.85],
+        [-5.18,50.35],[-5.70,50.07]
+      ],
+      // Ireland
+      [
+        [-6.12,53.35],[-6.02,52.95],[-6.22,52.55],[-6.35,52.18],[-7.05,52.12],[-7.85,51.90],
+        [-8.55,51.65],[-9.65,51.45],[-10.35,51.85],[-9.95,52.25],[-9.92,52.55],[-9.35,52.75],
+        [-9.45,53.05],[-9.05,53.25],[-10.15,53.45],[-10.05,53.95],[-9.85,54.28],[-8.70,54.35],
+        [-8.65,54.65],[-8.25,55.10],[-7.35,55.35],[-6.55,55.22],[-6.02,55.20],[-5.75,54.78],
+        [-5.90,54.60],[-5.45,54.40],[-5.70,54.15],[-6.18,54.00],[-6.20,53.68],[-6.12,53.35]
+      ],
+      // Isle of Man
+      [[-4.75,54.08],[-4.35,54.25],[-4.38,54.42],[-4.65,54.28],[-4.75,54.08]],
+      // Western & Central Europe
+      [
+        [-9.30,37.05],[-9.45,38.75],[-8.90,41.20],[-9.25,43.00],[-7.50,43.75],[-4.50,43.45],
+        [-1.78,43.38],[-1.25,45.55],[-2.50,47.30],[-4.75,48.35],[-3.00,48.80],[-1.85,49.65],
+        [0.10,49.45],[1.60,50.85],[2.60,51.15],[4.20,52.00],[4.80,53.00],[6.90,53.45],
+        [8.60,54.00],[8.25,55.50],[8.50,57.10],[10.60,57.70],[10.20,56.00],[10.00,54.40],
+        [12.10,54.20],[14.20,53.95],[16.50,54.55],[18.80,54.45],[20.90,55.70],[21.50,57.50],
+        [24.10,57.05],[24.70,59.45],[28.20,59.95],[30.00,60.20],[32.00,66.00],[42.00,66.00],
+        [55.00,68.00],[60.00,60.00],[50.00,47.00],[40.00,45.00],[36.50,46.60],[31.00,46.40],
+        [28.60,44.20],[28.00,41.25],[26.00,40.80],[23.80,38.00],[22.50,36.50],[20.80,38.80],
+        [19.40,40.50],[18.50,42.50],[15.50,44.20],[13.70,45.65],[12.30,45.40],[12.60,44.00],
+        [14.20,42.40],[16.20,41.90],[18.45,40.10],[16.50,38.80],[15.70,37.95],[15.80,39.50],
+        [13.80,41.10],[12.20,41.80],[10.30,43.70],[8.90,44.40],[7.50,43.75],[5.35,43.28],
+        [3.15,42.45],[2.15,41.35],[0.60,40.65],[-0.45,38.35],[-2.40,36.75],[-5.60,36.00],
+        [-7.40,37.15],[-9.30,37.05]
+      ],
+      // Sicily, Sardinia, Corsica, Crete
+      [[12.45,37.80],[15.65,38.25],[15.10,36.70],[12.45,37.80]],
+      [[8.25,40.85],[9.75,41.15],[9.65,39.10],[8.40,38.95],[8.25,40.85]],
+      [[8.65,42.95],[9.55,42.85],[9.35,41.40],[8.60,41.85],[8.65,42.95]],
+      [[23.50,35.50],[26.30,35.20],[25.50,34.95],[23.60,35.20],[23.50,35.50]],
+      // Scandinavia
+      [
+        [5.00,60.40],[6.20,62.50],[10.50,64.20],[14.00,67.20],[19.00,69.60],[25.50,71.00],
+        [30.50,69.80],[28.00,66.00],[24.50,65.60],[21.20,63.50],[21.50,60.50],[25.00,60.20],
+        [20.00,60.00],[18.50,59.30],[16.50,56.50],[13.00,55.40],[11.80,57.70],[10.80,59.40],
+        [8.50,58.10],[5.70,58.90],[5.00,60.40]
+      ],
+      // Iceland
+      [[-24.0,65.5],[-19.0,66.1],[-13.8,65.2],[-15.5,63.8],[-22.5,63.9],[-24.0,65.5]],
+      // Middle East & Arabian Peninsula
+      [
+        [34.30,31.30],[35.80,34.40],[36.00,36.80],[41.50,37.40],[45.00,35.50],[48.50,30.00],
+        [48.20,28.90],[49.80,27.00],[50.25,26.20],[51.20,25.90],[51.60,25.25],[51.50,24.75],
+        [54.40,24.45],[56.35,26.10],[58.50,23.60],[59.80,22.40],[58.20,20.20],[54.20,17.00],
+        [49.50,14.80],[45.00,12.80],[43.35,12.70],[42.80,15.50],[41.00,18.50],[39.10,21.50],
+        [38.00,24.10],[36.50,26.20],[34.95,29.50],[34.30,31.30]
+      ],
+      // Turkey, Iran & Asia
+      [
+        [26.20,39.80],[29.00,41.20],[36.00,41.80],[41.60,41.50],[48.50,40.00],[50.00,47.00],
+        [60.00,60.00],[60.00,70.00],[85.00,73.00],[115.00,73.00],[145.00,70.00],[170.00,66.00],
+        [162.00,56.00],[142.00,54.00],[135.00,44.00],[129.00,35.00],[126.00,38.00],[120.00,40.00],
+        [122.00,31.00],[118.00,24.00],[109.00,20.00],[109.00,12.00],[104.00,10.00],[101.00,13.50],
+        [104.00,1.30],[100.00,5.50],[98.00,16.00],[92.00,22.00],[88.00,22.00],[80.00,13.00],
+        [77.50,8.00],[73.00,19.00],[67.00,25.00],[57.00,25.50],[56.20,27.20],[52.50,27.60],
+        [50.20,29.80],[48.50,30.00],[45.00,35.50],[41.50,37.40],[36.00,36.80],[32.00,36.20],
+        [27.20,37.00],[26.20,39.80]
+      ],
+      // Africa
+      [
+        [-17.0,14.7],[-16.0,21.0],[-13.0,28.0],[-9.6,31.5],[-5.8,35.8],[3.0,36.8],[10.5,37.1],
+        [11.2,33.2],[15.2,32.2],[20.0,32.6],[25.2,31.6],[32.3,31.2],[34.8,29.5],[33.8,27.2],
+        [35.5,24.0],[37.2,21.0],[39.5,16.0],[43.3,12.5],[51.2,11.8],[49.0,5.0],[41.0,-2.0],
+        [40.5,-10.5],[35.0,-20.0],[32.5,-26.0],[28.0,-33.0],[18.4,-34.4],[15.0,-26.0],
+        [12.0,-17.0],[13.0,-6.0],[9.5,4.0],[2.0,6.3],[-8.0,4.5],[-15.0,10.5],[-17.0,14.7]
+      ],
+      // Madagascar, Japan, Indonesia, Australia, New Zealand
+      [[44.0,-25.0],[47.0,-25.0],[50.0,-15.0],[49.0,-12.0],[44.0,-20.0],[44.0,-25.0]],
+      [[130.5,31.5],[135.5,34.5],[140.5,35.5],[141.5,41.0],[145.0,43.5],[140.0,42.5],[136.5,37.0],[130.5,33.5],[130.5,31.5]],
+      [[95.5,5.5],[105.5,-6.0],[114.5,-8.5],[114.0,-7.0],[105.0,-4.5],[97.0,3.5],[95.5,5.5]],
+      [[114.0,-22.0],[122.0,-17.0],[131.0,-12.0],[136.0,-12.0],[142.5,-10.8],[146.0,-18.0],[153.5,-28.0],[150.0,-37.5],[141.0,-38.0],[136.0,-35.0],[129.0,-31.8],[115.0,-34.2],[113.5,-26.0],[114.0,-22.0]],
+      [[172.5,-34.5],[178.0,-37.8],[174.5,-41.5],[167.0,-46.0],[170.5,-41.0],[174.0,-37.0],[172.5,-34.5]],
+      // North America, Greenland, South America
+      [[-166.0,60.0],[-160.0,70.5],[-135.0,69.0],[-110.0,68.0],[-85.0,66.0],[-64.0,60.0],[-55.0,52.0],[-65.0,44.0],[-74.0,40.5],[-80.5,25.2],[-83.0,29.5],[-97.0,26.0],[-96.0,19.0],[-87.0,21.0],[-83.5,10.0],[-78.0,8.5],[-85.0,10.5],[-105.0,20.0],[-117.0,32.5],[-124.5,40.5],[-124.5,48.5],[-135.0,57.5],[-152.0,60.0],[-166.0,60.0]],
+      [[-44.0,60.0],[-20.0,70.0],[-20.0,82.0],[-55.0,81.0],[-53.0,67.0],[-44.0,60.0]],
+      [[-78.0,8.5],[-72.0,12.0],[-60.0,8.0],[-50.0,1.0],[-35.0,-6.0],[-38.5,-15.0],[-43.0,-23.0],[-53.0,-34.0],[-65.0,-43.0],[-68.0,-55.0],[-74.0,-50.0],[-71.5,-33.0],[-70.5,-18.5],[-81.0,-5.0],[-78.0,8.5]]
+    ];
+
+    // ----------------------------------------------------------------------------
+    // COMPREHENSIVE 220+ CITY OFFLINE GAZETTEER ({ name, lat, lon, continent })
+    // ----------------------------------------------------------------------------
+    const RAW_GAZETTEER = [
+      // UK & Ireland (EUROPE)
+      ['London',51.5074,-0.1278,'EUROPE'],['Bath',51.3758,-2.3599,'EUROPE'],['Bristol',51.4545,-2.5879,'EUROPE'],
+      ['Swindon',51.5558,-1.7797,'EUROPE'],['Oxford',51.7520,-1.2577,'EUROPE'],['Reading',51.4543,-0.9781,'EUROPE'],
+      ['Cheltenham',51.8994,-2.0783,'EUROPE'],['Gloucester',51.8642,-2.2382,'EUROPE'],['Cirencester',51.7185,-1.9682,'EUROPE'],
+      ['Marlborough',51.4214,-1.7280,'EUROPE'],['Devizes',51.3526,-1.9957,'EUROPE'],['Trowbridge',51.3204,-2.2089,'EUROPE'],
+      ['Melksham',51.3728,-2.1378,'EUROPE'],['Calne',51.4366,-2.0040,'EUROPE'],['Malmesbury',51.5844,-2.0985,'EUROPE'],
+      ['Salisbury',51.0688,-1.7945,'EUROPE'],['Winchester',51.0632,-1.3080,'EUROPE'],['Southampton',50.9097,-1.4044,'EUROPE'],
+      ['Portsmouth',50.8198,-1.0880,'EUROPE'],['Bournemouth',50.7192,-1.8808,'EUROPE'],['Poole',50.7150,-1.9872,'EUROPE'],
+      ['Weymouth',50.6144,-2.4576,'EUROPE'],['Dorchester',50.7112,-2.4412,'EUROPE'],['Exeter',50.7184,-3.5339,'EUROPE'],
+      ['Plymouth',50.3755,-4.1427,'EUROPE'],['Torquay',50.4619,-3.5253,'EUROPE'],['Truro',50.2632,-5.0510,'EUROPE'],
+      ['Cardiff',51.4816,-3.1791,'EUROPE'],['Newport',51.5842,-2.9977,'EUROPE'],['Swansea',51.6214,-3.9436,'EUROPE'],
+      ['Tenby',51.6725,-4.7036,'EUROPE'],['Cardigan',52.0837,-4.6596,'EUROPE'],['Aberystwyth',52.4153,-4.0829,'EUROPE'],
+      ['Brecon',51.9460,-3.3910,'EUROPE'],['Birmingham',52.4862,-1.8904,'EUROPE'],['Coventry',52.4068,-1.5197,'EUROPE'],
+      ['Stratford-upon-Avon',52.1917,-1.7083,'EUROPE'],['Worcester',52.1936,-2.2216,'EUROPE'],['Hereford',52.0565,-2.7160,'EUROPE'],
+      ['Wolverhampton',52.5870,-2.1288,'EUROPE'],['Leicester',52.6369,-1.1398,'EUROPE'],['Nottingham',52.9548,-1.1581,'EUROPE'],
+      ['Derby',52.9225,-1.4746,'EUROPE'],['Sheffield',53.3811,-1.4701,'EUROPE'],['Leeds',53.8008,-1.5491,'EUROPE'],
+      ['York',53.9591,-1.0815,'EUROPE'],['Harrogate',53.9921,-1.5418,'EUROPE'],['Manchester',53.4808,-2.2426,'EUROPE'],
+      ['Liverpool',53.4084,-2.9916,'EUROPE'],['Chester',53.1934,-2.8931,'EUROPE'],['Preston',53.7632,-2.7031,'EUROPE'],
+      ['Lancaster',54.0470,-2.8010,'EUROPE'],['Blackpool',53.8175,-3.0357,'EUROPE'],['Newcastle',54.9783,-1.6178,'EUROPE'],
+      ['Durham',54.7753,-1.5849,'EUROPE'],['Carlisle',54.8925,-2.9329,'EUROPE'],['Windermere',54.3795,-2.9062,'EUROPE'],
+      ['Edinburgh',55.9533,-3.1883,'EUROPE'],['Glasgow',55.8642,-4.2518,'EUROPE'],['Aberdeen',57.1497,-2.0943,'EUROPE'],
+      ['Dundee',56.4620,-2.9707,'EUROPE'],['Inverness',57.4778,-4.2247,'EUROPE'],['Stirling',56.1165,-3.9369,'EUROPE'],
+      ['Cambridge',52.2053,0.1218,'EUROPE'],['Norwich',52.6309,1.2974,'EUROPE'],['Ipswich',52.0567,1.1482,'EUROPE'],
+      ['Brighton',50.8225,-0.1372,'EUROPE'],['Eastbourne',50.7680,0.2905,'EUROPE'],['Dover',51.1279,1.3134,'EUROPE'],
+      ['Canterbury',51.2802,1.0789,'EUROPE'],['Guildford',51.2362,-0.5704,'EUROPE'],['Windsor',51.4839,-0.6044,'EUROPE'],
+      ['Milton Keynes',52.0406,-0.7594,'EUROPE'],['Luton',51.8787,-0.4200,'EUROPE'],
+      ['Dublin',53.3498,-6.2603,'EUROPE'],['Cork',51.8985,-8.4756,'EUROPE'],['Galway',53.2707,-9.0568,'EUROPE'],
+      ['Limerick',52.6638,-8.6267,'EUROPE'],['Belfast',54.5973,-5.9301,'EUROPE'],['Derry',54.9966,-7.3086,'EUROPE'],
+      ['Killarney',52.0599,-9.5044,'EUROPE'],['Waterford',52.2593,-7.1101,'EUROPE'],['Kilkenny',52.6541,-7.2448,'EUROPE'],
+
+      // Europe
+      ['Paris',48.8566,2.3522,'EUROPE'],['Lyon',45.7640,4.8357,'EUROPE'],['Marseille',43.2965,5.3698,'EUROPE'],
+      ['Nice',43.7102,7.2620,'EUROPE'],['Bordeaux',44.8378,-0.5792,'EUROPE'],['Toulouse',43.6047,1.4442,'EUROPE'],
+      ['Strasbourg',48.5734,7.7521,'EUROPE'],['Amsterdam',52.3676,4.9041,'EUROPE'],['Rotterdam',51.9244,4.4777,'EUROPE'],
+      ['Brussels',50.8503,4.3517,'EUROPE'],['Bruges',51.2093,3.2247,'EUROPE'],['Antwerp',51.2194,4.4025,'EUROPE'],
+      ['Luxembourg',49.6116,6.1319,'EUROPE'],['Madrid',40.4168,-3.7038,'EUROPE'],['Barcelona',41.3874,2.1686,'EUROPE'],
+      ['Seville',37.3891,-5.9845,'EUROPE'],['Valencia',39.4699,-0.3763,'EUROPE'],['Malaga',36.7213,-4.4214,'EUROPE'],
+      ['Bilbao',43.2630,-2.9350,'EUROPE'],['Lisbon',38.7223,-9.1393,'EUROPE'],['Porto',41.1579,-8.6291,'EUROPE'],
+      ['Faro',37.0194,-7.9322,'EUROPE'],['Rome',41.9028,12.4964,'EUROPE'],['Milan',45.4642,9.1900,'EUROPE'],
+      ['Venice',45.4408,12.3155,'EUROPE'],['Florence',43.7696,11.2558,'EUROPE'],['Naples',40.8518,14.2681,'EUROPE'],
+      ['Bologna',44.4949,11.3426,'EUROPE'],['Turin',45.0703,7.6869,'EUROPE'],['Munich',48.1351,11.5820,'EUROPE'],
+      ['Berlin',52.5200,13.4050,'EUROPE'],['Frankfurt',50.1109,8.6821,'EUROPE'],['Hamburg',53.5511,9.9937,'EUROPE'],
+      ['Cologne',50.9375,6.9603,'EUROPE'],['Stuttgart',48.7758,9.1829,'EUROPE'],['Dusseldorf',51.2277,6.7735,'EUROPE'],
+      ['Zurich',47.3769,8.5417,'EUROPE'],['Geneva',46.2044,6.1432,'EUROPE'],['Basel',47.5596,7.5886,'EUROPE'],
+      ['Bern',46.9480,7.4474,'EUROPE'],['Vienna',48.2082,16.3738,'EUROPE'],['Salzburg',47.8095,13.0550,'EUROPE'],
+      ['Innsbruck',47.2692,11.4041,'EUROPE'],['Prague',50.0755,14.4378,'EUROPE'],['Budapest',47.4979,19.0402,'EUROPE'],
+      ['Warsaw',52.2297,21.0122,'EUROPE'],['Krakow',50.0647,19.9450,'EUROPE'],['Gdansk',54.3520,18.6466,'EUROPE'],
+      ['Athens',37.9838,23.7275,'EUROPE'],['Thessaloniki',40.6401,22.9444,'EUROPE'],['Santorini',36.3932,25.4615,'EUROPE'],
+      ['Crete',35.2401,24.8093,'EUROPE'],['Istanbul',41.0082,28.9784,'EUROPE'],['Ankara',39.9334,32.8597,'ASIA'],
+      ['Izmir',38.4237,27.1428,'ASIA'],['Bursa',40.1885,29.0610,'ASIA'],['Antalya',36.8969,30.7133,'ASIA'],
+      ['Copenhagen',55.6761,12.5683,'EUROPE'],['Stockholm',59.3293,18.0686,'EUROPE'],['Oslo',59.9139,10.7522,'EUROPE'],
+      ['Helsinki',60.1699,24.9384,'EUROPE'],['Reykjavik',64.1466,-21.9426,'EUROPE'],['Dubrovnik',42.6507,18.0944,'EUROPE'],
+      ['Split',43.5081,16.4402,'EUROPE'],['Zagreb',45.8150,15.9819,'EUROPE'],['Ljubljana',46.0569,14.5058,'EUROPE'],
+      ['Bucharest',44.4268,26.1025,'EUROPE'],['Sofia',42.6977,23.3219,'EUROPE'],['Malta',35.8989,14.5146,'EUROPE'],
+      ['Nicosia',35.1856,33.3823,'EUROPE'],
+
+      // Middle East & Asia
+      ['Doha',25.2854,51.5310,'ASIA'],['Dubai',25.2048,55.2708,'ASIA'],['Abu Dhabi',24.4539,54.3773,'ASIA'],
+      ['Sharjah',25.3463,55.4209,'ASIA'],['Riyadh',24.7136,46.6753,'ASIA'],['Jeddah',21.4858,39.1925,'ASIA'],
+      ['Medina',24.5247,39.5692,'ASIA'],['Mecca',21.3891,39.8579,'ASIA'],['Dammam',26.4207,50.0888,'ASIA'],
+      ['Muscat',23.5880,58.3829,'ASIA'],['Manama',26.2285,50.5860,'ASIA'],['Kuwait City',29.3759,47.9774,'ASIA'],
+      ['Amman',31.9454,35.9284,'ASIA'],['Beirut',33.8938,35.5018,'ASIA'],
+      ['Cairo',30.0444,31.2357,'AFRICA'],['Alexandria',31.2001,29.9187,'AFRICA'],['Sharm El Sheikh',27.9158,34.3299,'AFRICA'],
+      ['Tokyo',35.6762,139.6503,'ASIA'],['Osaka',34.6937,135.5023,'ASIA'],['Kyoto',35.0116,135.7681,'ASIA'],
+      ['Seoul',37.5665,126.9780,'ASIA'],['Busan',35.1796,129.0756,'ASIA'],['Beijing',39.9042,116.4074,'ASIA'],
+      ['Shanghai',31.2304,121.4737,'ASIA'],['Hong Kong',22.3193,114.1694,'ASIA'],['Taipei',25.0330,121.5654,'ASIA'],
+      ['Singapore',1.3521,103.8198,'ASIA'],['Bangkok',13.7563,100.5018,'ASIA'],['Phuket',7.8804,98.3923,'ASIA'],
+      ['Kuala Lumpur',3.1390,101.6869,'ASIA'],['Penang',5.4141,100.3288,'ASIA'],['Jakarta',-6.2088,106.8456,'ASIA'],
+      ['Bali',-8.4095,115.1889,'ASIA'],['Manila',14.5995,120.9842,'ASIA'],['Hanoi',21.0278,105.8342,'ASIA'],
+      ['Ho Chi Minh City',10.8231,106.6297,'ASIA'],['Mumbai',19.0760,72.8777,'ASIA'],['Delhi',28.6139,77.2090,'ASIA'],
+      ['Bengaluru',12.9716,77.5946,'ASIA'],['Hyderabad',17.3850,78.4867,'ASIA'],['Chennai',13.0827,80.2707,'ASIA'],
+      ['Kolkata',22.5726,88.3639,'ASIA'],['Karachi',24.8607,67.0011,'ASIA'],['Lahore',31.5204,74.3587,'ASIA'],
+      ['Islamabad',33.6844,73.0479,'ASIA'],['Colombo',6.9271,79.8612,'ASIA'],['Kathmandu',27.7172,85.3240,'ASIA'],
+      ['Tashkent',41.2995,69.2401,'ASIA'],['Almaty',43.2220,76.8512,'ASIA'],
+
+      // Africa, Americas & Oceania
+      ['Casablanca',33.5731,-7.5898,'AFRICA'],['Marrakech',31.6295,-7.9811,'AFRICA'],['Tunis',36.8065,10.1815,'AFRICA'],
+      ['Algiers',36.7538,3.0588,'AFRICA'],['Nairobi',-1.2921,36.8219,'AFRICA'],['Cape Town',-33.9249,18.4241,'AFRICA'],
+      ['Johannesburg',-26.2041,28.0473,'AFRICA'],['Lagos',6.5244,3.3792,'AFRICA'],['Accra',5.6037,-0.1870,'AFRICA'],
+      ['Addis Ababa',9.0320,38.7469,'AFRICA'],['Zanzibar',-6.1659,39.2026,'AFRICA'],
+      ['New York',40.7128,-74.0060,'NORTH AMERICA'],['Boston',42.3601,-71.0589,'NORTH AMERICA'],
+      ['Washington DC',38.9072,-77.0369,'NORTH AMERICA'],['Miami',25.7617,-80.1918,'NORTH AMERICA'],
+      ['Orlando',28.5383,-81.3792,'NORTH AMERICA'],['Chicago',41.8781,-87.6298,'NORTH AMERICA'],
+      ['Dallas',32.7767,-96.7970,'NORTH AMERICA'],['Houston',29.7604,-95.3698,'NORTH AMERICA'],
+      ['Denver',39.7392,-104.9903,'NORTH AMERICA'],['Las Vegas',36.1699,-115.1398,'NORTH AMERICA'],
+      ['Los Angeles',34.0522,-118.2437,'NORTH AMERICA'],['San Francisco',37.7749,-122.4194,'NORTH AMERICA'],
+      ['Seattle',47.6062,-122.3321,'NORTH AMERICA'],['Honolulu',21.3069,-157.8583,'NORTH AMERICA'],
+      ['Toronto',43.6532,-79.3832,'NORTH AMERICA'],['Montreal',45.5017,-73.5673,'NORTH AMERICA'],
+      ['Vancouver',49.2827,-123.1207,'NORTH AMERICA'],['Calgary',51.0447,-114.0719,'NORTH AMERICA'],
+      ['Mexico City',19.4326,-99.1332,'NORTH AMERICA'],['Cancun',21.1619,-86.8515,'NORTH AMERICA'],
+      ['Sao Paulo',-23.5505,-46.6333,'SOUTH AMERICA'],['Rio de Janeiro',-22.9068,-43.1729,'SOUTH AMERICA'],
+      ['Buenos Aires',-34.6037,-58.3816,'SOUTH AMERICA'],['Santiago',-33.4489,-70.6693,'SOUTH AMERICA'],
+      ['Lima',-12.0464,-77.0428,'SOUTH AMERICA'],['Bogota',4.7110,-74.0721,'SOUTH AMERICA'],
+      ['Sydney',-33.8688,151.2093,'OCEANIA'],['Melbourne',-37.8136,144.9631,'OCEANIA'],
+      ['Brisbane',-27.4698,153.0251,'OCEANIA'],['Perth',-31.9505,115.8605,'OCEANIA'],
+      ['Auckland',-36.8485,174.7633,'OCEANIA'],['Queenstown',-45.0312,168.6626,'OCEANIA'],
+    ];
+
+    const GAZETTEER = RAW_GAZETTEER.map(([name, lat, lon, continent]) => ({ name, lat, lon, continent }));
+
+    // ----------------------------------------------------------------------------
+    // APP STATE
+    // ----------------------------------------------------------------------------
+    const state = {
+      rawJson: null,
+      fileName: 'Generic Demo (2026)',
+      totalEntries: 0,
+      entriesFiltered: 0,
+      availableYears: ['2026'],
+      selectedYear: '2026', // '2026' | '2025' | ... | 'ALL'
+      home: null,
+      work: null,
+      trips: [],
+      uniqueCities: [],
+      totalKm: 0,
+      dateRangeText: 'FEB – NOV 2026',
+      fullBounds: { minLat: 15, maxLat: 60, minLon: -80, maxLon: 145 },
+
+      // Display & Video Options
+      labelMode: 'both',     // 'both' | 'side' | 'map'
+      cameraMode: 'dynamic', // 'dynamic' | 'static'
+      durationSec: 25,
+      minTripKm: 25,
+      showSafeZones: false,
+
+      // Playback / Recording
+      isPlaying: false,
+      isExporting: false,
+      isCleanMode: false,
+      cleanTimers: [],
+      currentSec: 0,
+      lastTs: 0,
+      rafId: null,
+    };
+
+    // DOM Elements
+    const canvas = document.getElementById('recapCanvas');
+    const ctx = canvas.getContext('2d');
+    const previewCanvasHost = document.getElementById('previewCanvasHost');
+    const cleanModal = document.getElementById('cleanModal');
+    const cleanCanvasHost = document.getElementById('cleanCanvasHost');
+    const cleanCountdown = document.getElementById('cleanCountdown');
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playPauseLabel = document.getElementById('playPauseLabel');
+    const restartBtn = document.getElementById('restartBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const exportBtnLabel = document.getElementById('exportBtnLabel');
+    const exportProgressBox = document.getElementById('exportProgressBox');
+    const exportStatusText = document.getElementById('exportStatusText');
+    const exportPctText = document.getElementById('exportPctText');
+    const exportProgressFill = document.getElementById('exportProgressFill');
+    const exportFallbackBanner = document.getElementById('exportFallbackBanner');
+    const cleanModeBtn = document.getElementById('cleanModeBtn');
+
+    const fileInput = document.getElementById('fileInput');
+    const sampleBtn = document.getElementById('sampleBtn');
+
+    const statFile = document.getElementById('statFile');
+    const statEntries = document.getElementById('statEntries');
+    const statTrips = document.getElementById('statTrips');
+    const statError = document.getElementById('statError');
+    const cityList = document.getElementById('cityList');
+    const cityListCount = document.getElementById('cityListCount');
+    const tripList = document.getElementById('tripList');
+    const tripListCount = document.getElementById('tripListCount');
+    const yearPills = document.getElementById('yearPills');
+
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
+    const timeScrubber = document.getElementById('timeScrubber');
+
+    // ----------------------------------------------------------------------------
+    // GEO, CAMERA & CONTINENT HELPERS
+    // ----------------------------------------------------------------------------
+    function toRad(d) { return (d * Math.PI) / 180; }
+    function toDeg(r) { return (r * 180) / Math.PI; }
+
+    function easeInOutCubic(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function lerpBounds(b1, b2, t) {
+      const e = easeInOutCubic(t);
+      return {
+        minLat: lerp(b1.minLat, b2.minLat, e),
+        maxLat: lerp(b1.maxLat, b2.maxLat, e),
+        minLon: lerp(b1.minLon, b2.minLon, e),
+        maxLon: lerp(b1.maxLon, b2.maxLon, e),
+      };
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371.0;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function greatCirclePoint(lat1, lon1, lat2, lon2, t) {
+      const p1 = toRad(lat1), l1 = toRad(lon1);
+      const p2 = toRad(lat2), l2 = toRad(lon2);
+      const d = 2 * Math.asin(Math.sqrt(
+        Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2
+      ));
+      if (d < 1e-6) return { lat: lat1, lon: lon1 };
+      const A = Math.sin((1 - t) * d) / Math.sin(d);
+      const B = Math.sin(t * d) / Math.sin(d);
+      const x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2);
+      const y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2);
+      const z = A * Math.sin(p1) + B * Math.sin(p2);
+      return {
+        lat: toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))),
+        lon: toDeg(Math.atan2(y, x)),
+      };
+    }
+
+    function mercatorY(lat) {
+      const clamped = Math.max(-80, Math.min(80, lat));
+      const rad = toRad(clamped);
+      return Math.log(Math.tan(Math.PI / 4 + rad / 2));
+    }
+
+    function inferContinent(lat, lon) {
+      if (lon >= -25 && lon <= 45 && lat >= 35 && lat <= 72) return 'EUROPE';
+      if (lon >= -20 && lon <= 52 && lat >= -36 && lat < 35) return 'AFRICA';
+      if (lon > 26 && lon <= 180 && lat >= -10 && lat <= 78) return 'ASIA';
+      if (lon >= 110 && lon <= 180 && lat < -10) return 'OCEANIA';
+      if (lon >= -170 && lon <= -30 && lat >= 12) return 'NORTH AMERICA';
+      if (lon >= -85 && lon <= -30 && lat < 12) return 'SOUTH AMERICA';
+      return 'EUROPE';
+    }
+
+    function resolveCity(lat, lon) {
+      const inEurope = (lat >= 35 && lat <= 72 && lon >= -25 && lon <= 45);
+      const maxKm = inEurope ? 40 : 65;
+      let best = null;
+      let bestKm = maxKm;
+
+      for (const c of GAZETTEER) {
+        const d = haversineKm(lat, lon, c.lat, c.lon);
+        if (d < bestKm) {
+          bestKm = d;
+          best = c;
+        }
+      }
+
+      if (best) {
+        return { name: best.name, continent: best.continent, lat: best.lat, lon: best.lon };
+      }
+
+      const cont = inferContinent(lat, lon);
+      let region = 'Regional Stop';
+      if (cont === 'EUROPE') {
+        if (lat >= 49.5 && lat <= 61 && lon >= -11 && lon <= 2) region = lon < -5.3 ? 'Ireland' : 'UK Region';
+        else region = 'Europe Stop';
+      } else if (cont === 'ASIA') {
+        region = lon < 60 ? 'Middle East' : 'Asia Stop';
+      } else if (cont === 'AFRICA') region = 'Africa Stop';
+      else if (cont === 'NORTH AMERICA') region = 'North America';
+      else if (cont === 'SOUTH AMERICA') region = 'South America';
+      else if (cont === 'OCEANIA') region = 'Oceania Stop';
+
+      return { name: region, continent: cont, lat, lon };
+    }
+
+    function computeBounds(points) {
+      if (!points || points.length === 0) {
+        return { minLat: 30, maxLat: 60, minLon: -15, maxLon: 30 };
+      }
+      let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+      for (const p of points) {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+      }
+
+      const rawLatSpan = maxLat - minLat;
+      const rawLonSpan = maxLon - minLon;
+      minLat -= Math.max(0.45, rawLatSpan * 0.25);
+      maxLat += Math.max(0.45, rawLatSpan * 0.25);
+      minLon -= Math.max(0.55, rawLonSpan * 0.25);
+      maxLon += Math.max(0.55, rawLonSpan * 0.25);
+
+      if (maxLat - minLat < MIN_CAMERA_SPAN_DEG) {
+        const mid = (minLat + maxLat) / 2;
+        minLat = mid - MIN_CAMERA_SPAN_DEG / 2;
+        maxLat = mid + MIN_CAMERA_SPAN_DEG / 2;
+      }
+      const minLonSpan = MIN_CAMERA_SPAN_DEG * 1.25;
+      if (maxLon - minLon < minLonSpan) {
+        const mid = (minLon + maxLon) / 2;
+        minLon = mid - minLonSpan / 2;
+        maxLon = mid + minLonSpan / 2;
+      }
+
+      return {
+        minLat: Math.max(-75, minLat),
+        maxLat: Math.min(78, maxLat),
+        minLon: Math.max(-175, minLon),
+        maxLon: Math.min(175, maxLon),
+      };
+    }
+
+    function createProjector(bounds) {
+      const hasSideList = state.labelMode !== 'map';
+      const padLeft = hasSideList ? 300 : 100;
+      const padRight = 100;
+      const padTop = 320;
+      const padBottom = 510;
+      const drawW = CANVAS_W - padLeft - padRight;
+      const drawH = CANVAS_H - padTop - padBottom;
+
+      const minX = toRad(bounds.minLon);
+      const maxX = toRad(bounds.maxLon);
+      const minY = mercatorY(bounds.minLat);
+      const maxY = mercatorY(bounds.maxLat);
+
+      const spanX = Math.max(0.01, maxX - minX);
+      const spanY = Math.max(0.01, maxY - minY);
+      const scale = Math.min(drawW / spanX, drawH / spanY);
+
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+      const cx = padLeft + drawW / 2;
+      const cy = padTop + drawH / 2;
+
+      return (lon, lat) => {
+        const x = cx + (toRad(lon) - midX) * scale;
+        const y = cy - (mercatorY(lat) - midY) * scale;
+        return [x, y];
+      };
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function formatMonthYear(d) {
+      return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+    }
+
+    function formatShortMonth(d) {
+      return d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    }
+
+    function formatShortDate(d) {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // ----------------------------------------------------------------------------
+    // GOOGLE MAPS TIMELINE PARSER + DYNAMIC YEAR SELECTOR
+    // ----------------------------------------------------------------------------
+    function parseCoord(val) {
+      if (!val) return null;
+      if (typeof val === 'object') {
+        if (typeof val.latLng === 'string') return parseCoord(val.latLng);
+        if (typeof val.latitudeE7 === 'number' && typeof val.longitudeE7 === 'number') {
+          return { lat: val.latitudeE7 / 1e7, lon: val.longitudeE7 / 1e7 };
+        }
+        if (typeof val.lat === 'number' && typeof val.lon === 'number') return { lat: val.lat, lon: val.lon };
+        if (typeof val.lat === 'number' && typeof val.lng === 'number') return { lat: val.lat, lon: val.lng };
+        return null;
+      }
+      if (typeof val !== 'string') return null;
+      const clean = val.replace(/^geo:/i, '').replace(/°/g, '').trim();
+      const parts = clean.split(',');
+      if (parts.length !== 2) return null;
+      const lat = parseFloat(parts[0]);
+      const lon = parseFloat(parts[1]);
+      if (Number.isNaN(lat) || Number.isNaN(lon)) return null;
+      return { lat, lon };
+    }
+
+    function normalizeRecords(json) {
+      let arr = null;
+      if (Array.isArray(json)) arr = json;
+      else if (json && Array.isArray(json.semanticSegments)) arr = json.semanticSegments;
+      else if (json && Array.isArray(json.timelineObjects)) arr = json.timelineObjects;
+      else throw new Error('Invalid Timeline JSON: expected an array, "semanticSegments", or "timelineObjects".');
+
+      const out = [];
+      for (const item of arr) {
+        if (!item || typeof item !== 'object') continue;
+
+        if (item.startTime || item.visit || item.activity || item.timelinePath) {
+          const st = item.startTime || item.endTime || '';
+          const et = item.endTime || st;
+
+          if (item.visit && item.visit.topCandidate) {
+            const c = parseCoord(item.visit.topCandidate.placeLocation);
+            const sem = String(item.visit.topCandidate.semanticType || '').toLowerCase();
+            if (c) out.push({ kind: 'visit', st, et, lat: c.lat, lon: c.lon, sem });
+          } else if (item.activity) {
+            const c1 = parseCoord(item.activity.start);
+            const c2 = parseCoord(item.activity.end);
+            if (c1) out.push({ kind: 'move', st, et: st, lat: c1.lat, lon: c1.lon, sem: '' });
+            if (c2) out.push({ kind: 'move', st: et, et, lat: c2.lat, lon: c2.lon, sem: '' });
+          } else if (Array.isArray(item.timelinePath)) {
+            for (const p of item.timelinePath) {
+              const c = parseCoord(p.point);
+              if (c) out.push({ kind: 'move', st: p.time || st, et: p.time || st, lat: c.lat, lon: c.lon, sem: '' });
+            }
+          }
+          continue;
+        }
+
+        if (item.placeVisit) {
+          const pv = item.placeVisit;
+          const c = parseCoord(pv.location);
+          const st = pv.duration?.startTimestamp || '';
+          const et = pv.duration?.endTimestamp || st;
+          const sem = String(pv.location?.semanticType || pv.location?.name || '').toLowerCase();
+          if (c && st) out.push({ kind: 'visit', st, et, lat: c.lat, lon: c.lon, sem });
+        } else if (item.activitySegment) {
+          const act = item.activitySegment;
+          const c1 = parseCoord(act.startLocation);
+          const c2 = parseCoord(act.endLocation);
+          const st = act.duration?.startTimestamp || '';
+          const et = act.duration?.endTimestamp || st;
+          if (c1 && st) out.push({ kind: 'move', st, et: st, lat: c1.lat, lon: c1.lon, sem: '' });
+          if (c2 && et) out.push({ kind: 'move', st: et, et, lat: c2.lat, lon: c2.lon, sem: '' });
+        }
+      }
+      return { totalEntries: arr.length, records: out };
+    }
+
+    function renderYearPillsUI() {
+      yearPills.innerHTML = '';
+      const options = [...state.availableYears.slice(0, 3), 'ALL'];
+      options.forEach((yr) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pill-btn rounded-xl border text-xs px-1 ${state.selectedYear === yr ? 'active' : ''}`;
+        btn.textContent = yr === 'ALL' ? 'All Years' : yr;
+        btn.addEventListener('click', () => {
+          state.selectedYear = yr;
+          renderYearPillsUI();
+          if (state.rawJson) processTimeline(state.rawJson, state.fileName, false);
+        });
+        yearPills.appendChild(btn);
+      });
+    }
+
+    function clipOutsideHome(p1, p2, home) {
+      if (!home) return [{ p1, p2 }];
+      const d1 = haversineKm(p1.lat, p1.lon, home.lat, home.lon);
+      const d2 = haversineKm(p2.lat, p2.lon, home.lat, home.lon);
+      if (d1 <= HOME_MASK_KM && d2 <= HOME_MASK_KM) return [];
+      if (d1 > HOME_MASK_KM && d2 > HOME_MASK_KM) return [{ p1, p2 }];
+
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) / 2;
+        const mLat = p1.lat + (p2.lat - p1.lat) * mid;
+        const mLon = p1.lon + (p2.lon - p1.lon) * mid;
+        const dm = haversineKm(mLat, mLon, home.lat, home.lon);
+        if (d1 <= HOME_MASK_KM) { if (dm <= HOME_MASK_KM) lo = mid; else hi = mid; }
+        else { if (dm > HOME_MASK_KM) lo = mid; else hi = mid; }
+      }
+      const t = (lo + hi) / 2;
+      const bPt = {
+        lat: p1.lat + (p2.lat - p1.lat) * t,
+        lon: p1.lon + (p2.lon - p1.lon) * t,
+        time: new Date(p1.time.getTime() + (p2.time.getTime() - p1.time.getTime()) * t),
+      };
+      return d1 <= HOME_MASK_KM ? [{ p1: bPt, p2 }] : [{ p1, p2: bPt }];
+    }
+
+    function buildCurvedMaskedSegments(p1, p2, home) {
+      const dist = haversineKm(p1.lat, p1.lon, p2.lat, p2.lon);
+      if (dist < 0.05) return [];
+      const steps = dist > 150 ? Math.min(36, Math.max(8, Math.ceil(dist / 200))) : 1;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const gc = steps === 1 ? (i === 0 ? p1 : p2) : greatCirclePoint(p1.lat, p1.lon, p2.lat, p2.lon, t);
+        pts.push({
+          lat: gc.lat,
+          lon: gc.lon,
+          time: new Date(p1.time.getTime() + (p2.time.getTime() - p1.time.getTime()) * t),
+        });
+      }
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const clipped = clipOutsideHome(pts[i], pts[i + 1], home);
+        for (const seg of clipped) {
+          const d = haversineKm(seg.p1.lat, seg.p1.lon, seg.p2.lat, seg.p2.lon);
+          if (d >= 0.05) out.push({ p1: seg.p1, p2: seg.p2, distKm: d });
+        }
+      }
+      return out;
+    }
+
+    function assignTripTimings(trips, uniqueCities) {
+      const animDur = Math.max(4, state.durationSec - OUTRO_SEC);
+      if (trips.length === 0) return;
+
+      const weights = trips.map((t) => 1.0 + 0.45 * Math.log10(Math.max(10, t.totalKm)));
+      const totalW = weights.reduce((a, b) => a + b, 0);
+
+      let cursor = 0;
+      trips.forEach((t, idx) => {
+        const dur = (weights[idx] / totalW) * animDur;
+        t.animStart = cursor;
+        t.animEnd = cursor + dur;
+        cursor += dur;
+      });
+
+      for (const c of uniqueCities) {
+        const t = trips[c.tripIdx];
+        if (!t) { c.unlockSec = 0; continue; }
+        const spanMs = Math.max(1, t.endDate.getTime() - t.startDate.getTime());
+        const frac = Math.max(0, Math.min(1, (c.firstTime.getTime() - t.startDate.getTime()) / spanMs));
+        c.unlockSec = t.animStart + frac * (t.animEnd - t.animStart);
+      }
+    }
+
+    function processTimeline(json, fileName, resetYear = true) {
+      statError.classList.add('hidden');
+      statError.textContent = '';
+
+      let parsed;
+      try {
+        parsed = normalizeRecords(json);
+      } catch (err) {
+        statFile.textContent = fileName;
+        statError.textContent = err.message;
+        statError.classList.remove('hidden');
+        return;
+      }
+
+      state.rawJson = json;
+      state.fileName = fileName;
+      state.totalEntries = parsed.totalEntries;
+
+      // Detect available years dynamically
+      const yearSet = new Set();
+      for (const r of parsed.records) {
+        const y = (r.st || '').slice(0, 4);
+        if (/^\d{4}$/.test(y)) yearSet.add(y);
+      }
+      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      state.availableYears = sortedYears.length > 0 ? sortedYears : ['2026'];
+
+      if (resetYear || (state.selectedYear !== 'ALL' && !state.availableYears.includes(state.selectedYear))) {
+        state.selectedYear = state.availableYears.includes('2026') ? '2026' : state.availableYears[0];
+      }
+      renderYearPillsUI();
+
+      // Auto-detect Home & Work
+      let hSum = { lat: 0, lon: 0, n: 0 };
+      let wSum = { lat: 0, lon: 0, n: 0 };
+      const freqAll = new Map();
+
+      for (const r of parsed.records) {
+        if (r.kind === 'visit') {
+          if (r.sem.includes('home')) { hSum.lat += r.lat; hSum.lon += r.lon; hSum.n++; }
+          else if (r.sem.includes('work')) { wSum.lat += r.lat; wSum.lon += r.lon; wSum.n++; }
+          const k = `${r.lat.toFixed(2)},${r.lon.toFixed(2)}`;
+          const cur = freqAll.get(k) || { lat: r.lat, lon: r.lon, n: 0 };
+          cur.n++;
+          freqAll.set(k, cur);
+        }
+      }
+
+      if (hSum.n > 0) {
+        state.home = { lat: hSum.lat / hSum.n, lon: hSum.lon / hSum.n };
+      } else if (freqAll.size > 0) {
+        let best = null;
+        for (const v of freqAll.values()) if (!best || v.n > best.n) best = v;
+        state.home = { lat: best.lat, lon: best.lon };
+      } else {
+        state.home = null;
+      }
+      state.work = wSum.n > 0 ? { lat: wSum.lat / wSum.n, lon: wSum.lon / wSum.n } : null;
+
+      // Filter by selected year
+      const ptsFiltered = parsed.records
+        .filter((r) => state.selectedYear === 'ALL' || r.st.startsWith(state.selectedYear) || r.et.startsWith(state.selectedYear))
+        .map((r) => ({
+          lat: r.lat,
+          lon: r.lon,
+          time: new Date(r.st),
+          isVisit: r.kind === 'visit',
+          isPrivate: r.sem.includes('home') || r.sem.includes('work'),
+        }))
+        .filter((p) => !Number.isNaN(p.time.getTime()))
+        .sort((a, b) => a.time - b.time);
+
+      state.entriesFiltered = ptsFiltered.length;
+
+      // Group consecutive points outside 5 km of home into trips
+      const trips = [];
+      const uniqueCities = [];
+      const seenCityNames = new Set();
+
+      let cur = [];
+      let maxD = 0;
+
+      const pushTrip = () => {
+        if (cur.length >= 2 && maxD > state.minTripKm) {
+          const segments = [];
+          const segPts = [];
+          let tripKm = 0;
+          for (let i = 0; i < cur.length - 1; i++) {
+            const segs = buildCurvedMaskedSegments(cur[i], cur[i + 1], state.home);
+            for (const s of segs) {
+              segments.push({ p1: s.p1, p2: s.p2, distKm: s.distKm, cStart: tripKm, cEnd: tripKm + s.distKm });
+              segPts.push(s.p1, s.p2);
+              tripKm += s.distKm;
+            }
+          }
+
+          if (segments.length > 0) {
+            const tripIdx = trips.length;
+            const tripColor = TRIP_COLORS[tripIdx % TRIP_COLORS.length];
+            const tripCityNames = [];
+
+            for (const p of cur) {
+              if (!p.isVisit || p.isPrivate) continue;
+              if (state.home && haversineKm(p.lat, p.lon, state.home.lat, state.home.lon) <= HOME_MASK_KM) continue;
+              if (state.work && haversineKm(p.lat, p.lon, state.work.lat, state.work.lon) <= HOME_MASK_KM) continue;
+
+              const resolved = resolveCity(p.lat, p.lon);
+              if (!tripCityNames.includes(resolved.name)) tripCityNames.push(resolved.name);
+
+              const key = resolved.name.toLowerCase();
+              if (!seenCityNames.has(key)) {
+                seenCityNames.add(key);
+                uniqueCities.push({
+                  id: uniqueCities.length + 1,
+                  name: resolved.name,
+                  continent: resolved.continent,
+                  lat: p.lat,
+                  lon: p.lon,
+                  color: tripColor,
+                  tripIdx,
+                  firstTime: p.time,
+                  unlockSec: 0,
+                  hidden: false,
+                });
+              }
+            }
+
+            const labelSummary = tripCityNames.length > 1
+              ? `${tripCityNames[0]} → ${tripCityNames[tripCityNames.length - 1]}`
+              : (tripCityNames[0] || `Regional Trip (${Math.round(maxD)} km)`);
+
+            trips.push({
+              id: tripIdx + 1,
+              color: tripColor,
+              segments,
+              totalKm: tripKm,
+              maxDistKm: maxD,
+              labelSummary,
+              bounds: computeBounds(segPts),
+              startDate: cur[0].time,
+              endDate: cur[cur.length - 1].time,
+              animStart: 0,
+              animEnd: 0,
+            });
+          }
+        }
+        cur = [];
+        maxD = 0;
+      };
+
+      for (let i = 0; i < ptsFiltered.length; i++) {
+        const p = ptsFiltered[i];
+        const dHome = state.home ? haversineKm(p.lat, p.lon, state.home.lat, state.home.lon) : 999;
+        if (dHome > HOME_MASK_KM) {
+          if (cur.length === 0 && i > 0) cur.push(ptsFiltered[i - 1]);
+          cur.push(p);
+          if (dHome > maxD) maxD = dHome;
+        } else if (cur.length > 0) {
+          cur.push(p);
+          pushTrip();
+        }
+      }
+      pushTrip();
+
+      state.trips = trips;
+      state.uniqueCities = uniqueCities;
+      state.totalKm = trips.reduce((acc, t) => acc + t.totalKm, 0);
+      assignTripTimings(state.trips, state.uniqueCities);
+
+      if (trips.length > 0) {
+        state.dateRangeText = `${formatShortDate(trips[0].startDate)} – ${formatShortDate(trips[trips.length - 1].endDate)}`.toUpperCase();
+        const allPts = [];
+        for (const t of trips) {
+          for (const s of t.segments) { allPts.push(s.p1, s.p2); }
+        }
+        state.fullBounds = computeBounds(allPts);
+      } else {
+        state.dateRangeText = state.selectedYear === 'ALL' ? 'ALL YEARS' : state.selectedYear;
+        state.fullBounds = { minLat: 30, maxLat: 60, minLon: -15, maxLon: 30 };
+      }
+
+      // Update UI Summaries & Lists
+      statFile.textContent = state.fileName;
+      statEntries.textContent = `${state.totalEntries.toLocaleString()} / ${state.entriesFiltered.toLocaleString()}`;
+      statTrips.textContent = `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} • ${Math.round(state.totalKm).toLocaleString()} km`;
+      renderCityListUI();
+      renderTripListUI();
+
+      if (state.entriesFiltered === 0) {
+        statError.textContent = `No entries found for ${state.selectedYear}. Try selecting another year.`;
+        statError.classList.remove('hidden');
+      } else if (trips.length === 0) {
+        statError.textContent = `No trips exceeded ${state.minTripKm} km. Try tapping All (>5 km).`;
+        statError.classList.remove('hidden');
+      }
+
+      pausePreview();
+      state.currentSec = 0;
+      renderFrame(0);
+      updateTimeReadout();
+    }
+
+    // ----------------------------------------------------------------------------
+    // INTERACTIVE "VISITED CITIES" & "DETECTED TRIPS" UI
+    // ----------------------------------------------------------------------------
+    function renderCityListUI() {
+      const visibleCount = state.uniqueCities.filter((c) => !c.hidden).length;
+      cityListCount.textContent = `${visibleCount} shown / ${state.uniqueCities.length} unique`;
+
+      if (state.uniqueCities.length === 0) {
+        cityList.innerHTML = `<div class="text-xs text-slate-500 py-2 text-center">No unique cities detected yet.</div>`;
+        return;
+      }
+
+      cityList.innerHTML = '';
+      state.uniqueCities.forEach((city) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs ${
+          city.hidden ? 'bg-slate-950/50 border-slate-800/60 opacity-55' : 'bg-slate-900/90 border-slate-800'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 flex-1 min-w-0';
+
+        const dot = document.createElement('span');
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+        dot.style.background = city.color;
+        dot.style.boxShadow = `0 0 8px ${city.color}`;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = city.name;
+        input.ariaLabel = `Rename ${city.name}`;
+        input.className = 'bg-transparent text-white font-bold text-xs w-full min-w-0 focus:outline-none focus:bg-slate-800 rounded px-1.5 py-1';
+        input.addEventListener('input', (e) => {
+          city.name = e.target.value;
+          renderFrame(state.currentSec);
+        });
+
+        const contBadge = document.createElement('span');
+        contBadge.className = 'text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0';
+        contBadge.textContent = city.continent.slice(0, 3);
+
+        left.appendChild(dot);
+        left.appendChild(input);
+        left.appendChild(contBadge);
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = `min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold shrink-0 border ${
+          city.hidden
+            ? 'bg-slate-800 text-slate-300 border-slate-700'
+            : 'bg-slate-950 text-slate-400 border-slate-800 active:bg-slate-800'
+        }`;
+        toggleBtn.textContent = city.hidden ? 'Show' : 'Hide';
+        toggleBtn.addEventListener('click', () => {
+          city.hidden = !city.hidden;
+          renderCityListUI();
+          renderFrame(state.currentSec);
+        });
+
+        row.appendChild(left);
+        row.appendChild(toggleBtn);
+        cityList.appendChild(row);
+      });
+    }
+
+    function renderTripListUI() {
+      tripListCount.textContent = `${state.trips.length} ${state.trips.length === 1 ? 'trip' : 'trips'}`;
+      if (state.trips.length === 0) {
+        tripList.innerHTML = `<div class="text-xs text-slate-500 py-2 text-center">No trips matched at &gt;${state.minTripKm} km.</div>`;
+        return;
+      }
+      tripList.innerHTML = state.trips.map((t) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color}; box-shadow:0 0 8px ${t.color};"></span>
+            <span class="font-bold text-slate-400 shrink-0">${formatShortMonth(t.startDate)}</span>
+            <span class="font-bold text-white truncate">${t.labelSummary}</span>
+          </div>
+          <span class="font-bold text-[#00f5d4] tabular-nums shrink-0">${Math.round(t.totalKm).toLocaleString()} km</span>
+        </div>
+      `).join('');
+    }
+
+    // ----------------------------------------------------------------------------
+    // COMPLETELY GENERIC PUBLIC 2026 DEMO DATASET
+    // (London Home -> Edinburgh, Paris & Rome, New York, Tokyo)
+    // ----------------------------------------------------------------------------
+    function loadGenericDemo() {
+      const demo = [
+        // Generic Home in London (hidden by 5 km privacy mask)
+        { startTime: '2026-01-05T08:00:00Z', endTime: '2026-02-14T08:00:00Z', visit: { topCandidate: { semanticType: 'Home', placeLocation: 'geo:51.5074,-0.1278' } } },
+
+        // Trip 1 (Feb): London -> Edinburgh -> London
+        { startTime: '2026-02-14T08:00:00Z', endTime: '2026-02-14T12:30:00Z', activity: { start: 'geo:51.5074,-0.1278', end: 'geo:55.9533,-3.1883' } },
+        { startTime: '2026-02-14T12:30:00Z', endTime: '2026-02-16T15:00:00Z', visit: { topCandidate: { semanticType: 'Inferred', placeLocation: 'geo:55.9533,-3.1883' } } },
+        { startTime: '2026-02-16T15:00:00Z', endTime: '2026-02-16T19:30:00Z', activity: { start: 'geo:55.9533,-3.1883', end: 'geo:51.5074,-0.1278' } },
+        { startTime: '2026-02-16T19:30:00Z', endTime: '2026-05-08T07:00:00Z', visit: { topCandidate: { semanticType: 'Home', placeLocation: 'geo:51.5074,-0.1278' } } },
+
+        // Trip 2 (May): London -> Paris -> Rome -> London
+        { startTime: '2026-05-08T07:00:00Z', endTime: '2026-05-08T09:30:00Z', activity: { start: 'geo:51.5074,-0.1278', end: 'geo:48.8566,2.3522' } },
+        { startTime: '2026-05-08T09:30:00Z', endTime: '2026-05-11T10:00:00Z', visit: { topCandidate: { semanticType: 'Inferred', placeLocation: 'geo:48.8566,2.3522' } } },
+        { startTime: '2026-05-11T10:00:00Z', endTime: '2026-05-11T12:15:00Z', activity: { start: 'geo:48.8566,2.3522', end: 'geo:41.9028,12.4964' } },
+        { startTime: '2026-05-11T12:15:00Z', endTime: '2026-05-15T16:00:00Z', visit: { topCandidate: { semanticType: 'Inferred', placeLocation: 'geo:41.9028,12.4964' } } },
+        { startTime: '2026-05-15T16:00:00Z', endTime: '2026-05-15T18:45:00Z', activity: { start: 'geo:41.9028,12.4964', end: 'geo:51.5074,-0.1278' } },
+        { startTime: '2026-05-15T18:45:00Z', endTime: '2026-08-10T09:00:00Z', visit: { topCandidate: { semanticType: 'Home', placeLocation: 'geo:51.5074,-0.1278' } } },
+
+        // Trip 3 (Aug): London -> New York -> London
+        { startTime: '2026-08-10T09:00:00Z', endTime: '2026-08-10T17:00:00Z', activity: { start: 'geo:51.5074,-0.1278', end: 'geo:40.7128,-74.0060' } },
+        { startTime: '2026-08-10T17:00:00Z', endTime: '2026-08-17T20:00:00Z', visit: { topCandidate: { semanticType: 'Inferred', placeLocation: 'geo:40.7128,-74.0060' } } },
+        { startTime: '2026-08-17T20:00:00Z', endTime: '2026-08-18T08:00:00Z', activity: { start: 'geo:40.7128,-74.0060', end: 'geo:51.5074,-0.1278' } },
+        { startTime: '2026-08-18T08:00:00Z', endTime: '2026-11-04T11:00:00Z', visit: { topCandidate: { semanticType: 'Home', placeLocation: 'geo:51.5074,-0.1278' } } },
+
+        // Trip 4 (Nov): London -> Tokyo -> London
+        { startTime: '2026-11-04T11:00:00Z', endTime: '2026-11-05T07:00:00Z', activity: { start: 'geo:51.5074,-0.1278', end: 'geo:35.6762,139.6503' } },
+        { startTime: '2026-11-05T07:00:00Z', endTime: '2026-11-14T10:00:00Z', visit: { topCandidate: { semanticType: 'Inferred', placeLocation: 'geo:35.6762,139.6503' } } },
+        { startTime: '2026-11-14T10:00:00Z', endTime: '2026-11-14T23:00:00Z', activity: { start: 'geo:35.6762,139.6503', end: 'geo:51.5074,-0.1278' } },
+        { startTime: '2026-11-14T23:00:00Z', endTime: '2026-12-20T12:00:00Z', visit: { topCandidate: { semanticType: 'Home', placeLocation: 'geo:51.5074,-0.1278' } } },
+      ];
+      processTimeline(demo, 'Generic Demo (2026)');
+    }
+
+    // ----------------------------------------------------------------------------
+    // DYNAMIC AUTO-ZOOM CAMERA SOLVER
+    // ----------------------------------------------------------------------------
+    function getCameraBounds(sec) {
+      if (state.cameraMode === 'static' || state.trips.length === 0) {
+        return state.fullBounds;
+      }
+
+      const animDur = Math.max(4, state.durationSec - OUTRO_SEC);
+      const lastTrip = state.trips[state.trips.length - 1];
+
+      if (sec >= animDur) {
+        const outroProgress = Math.min(1, (sec - animDur) / 1.3);
+        return lerpBounds(lastTrip.bounds, state.fullBounds, outroProgress);
+      }
+
+      let activeIdx = 0;
+      for (let i = 0; i < state.trips.length; i++) {
+        if (sec >= state.trips[i].animStart) activeIdx = i;
+      }
+      const curTrip = state.trips[activeIdx];
+      if (activeIdx === 0) return curTrip.bounds;
+
+      const prevTrip = state.trips[activeIdx - 1];
+      const transitionDur = Math.min(1.1, (curTrip.animEnd - curTrip.animStart) * 0.35);
+      const elapsedInTrip = sec - curTrip.animStart;
+      if (elapsedInTrip < transitionDur) {
+        return lerpBounds(prevTrip.bounds, curTrip.bounds, elapsedInTrip / transitionDur);
+      }
+      return curTrip.bounds;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 1080x1920 CANVAS RENDERING ENGINE
+    // ----------------------------------------------------------------------------
+    function renderFrame(sec) {
+      const duration = state.durationSec;
+      const animDur = Math.max(4, duration - OUTRO_SEC);
+      const isOutro = sec >= animDur;
+      const outroAlpha = isOutro ? Math.min(1, (sec - animDur) / 0.9) : 0;
+
+      // 1. Dark Ocean Background
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      const camBounds = getCameraBounds(sec);
+      const proj = createProjector(camBounds);
+
+      // 2. Adaptive Faint Lat/Lon Grid
+      const lonSpan = camBounds.maxLon - camBounds.minLon;
+      const gridStep = lonSpan < 6 ? 1 : lonSpan < 18 ? 5 : 15;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(36, 48, 71, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      const startLon = Math.floor(camBounds.minLon / gridStep) * gridStep - gridStep;
+      const endLon = Math.ceil(camBounds.maxLon / gridStep) * gridStep + gridStep;
+      for (let lon = startLon; lon <= endLon; lon += gridStep) {
+        const [x1, y1] = proj(lon, -75);
+        const [x2, y2] = proj(lon, 75);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      const startLat = Math.floor(camBounds.minLat / gridStep) * gridStep - gridStep;
+      const endLat = Math.ceil(camBounds.maxLat / gridStep) * gridStep + gridStep;
+      for (let lat = startLat; lat <= endLat; lat += gridStep) {
+        const [x1, y1] = proj(-180, lat);
+        const [x2, y2] = proj(180, lat);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. High-Detail Dark Slate Landmasses & Crisp Borders
+      ctx.save();
+      ctx.fillStyle = '#111827';
+      ctx.strokeStyle = '#243047';
+      ctx.lineWidth = 2.0;
+      for (const poly of WORLD_POLYGONS) {
+        ctx.beginPath();
+        for (let i = 0; i < poly.length; i++) {
+          const [x, y] = proj(poly[i][0], poly[i][1]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Subtle Vignette
+      const vig = ctx.createRadialGradient(CANVAS_W / 2, CANVAS_H / 2, 280, CANVAS_W / 2, CANVAS_H / 2, 1180);
+      vig.addColorStop(0, 'rgba(7, 11, 20, 0)');
+      vig.addColorStop(1, 'rgba(3, 6, 12, 0.72)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      if (state.trips.length === 0) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 44px Inter, sans-serif';
+        ctx.fillText('NO QUALIFYING TRIPS', CANVAS_W / 2, 920);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 28px Inter, sans-serif';
+        ctx.fillText('Try another Year or tap All (>5 km)', CANVAS_W / 2, 980);
+        ctx.restore();
+        if (state.showSafeZones && !state.isExporting && !state.isCleanMode) drawSafeZones();
+        return;
+      }
+
+      // 5. Animate Trips Chronologically
+      let cumulativeKm = 0;
+      let activeDate = state.trips[0].startDate;
+      let activeTripLabel = state.trips[0].labelSummary;
+      let headPt = null;
+      let tripsShown = 0;
+
+      for (const trip of state.trips) {
+        if (sec < trip.animStart) continue;
+        tripsShown++;
+
+        const tripDur = Math.max(0.01, trip.animEnd - trip.animStart);
+        const tripFrac = isOutro ? 1 : Math.min(1, (sec - trip.animStart) / tripDur);
+        const progKm = tripFrac * trip.totalKm;
+        const done = tripFrac >= 1;
+
+        cumulativeKm += progKm;
+        if (!done || isOutro) activeTripLabel = trip.labelSummary;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = trip.color;
+        ctx.shadowColor = trip.color;
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+
+        for (const seg of trip.segments) {
+          if (seg.cStart > progKm) break;
+          const p1xy = proj(seg.p1.lon, seg.p1.lat);
+          let p2xy;
+          if (seg.cEnd <= progKm) {
+            p2xy = proj(seg.p2.lon, seg.p2.lat);
+            if (!done) {
+              headPt = seg.p2;
+              activeDate = seg.p2.time;
+            }
+          } else {
+            const f = (progKm - seg.cStart) / Math.max(0.001, seg.distKm);
+            const iLat = seg.p1.lat + (seg.p2.lat - seg.p1.lat) * f;
+            const iLon = seg.p1.lon + (seg.p2.lon - seg.p1.lon) * f;
+            p2xy = proj(iLon, iLat);
+            headPt = { lat: iLat, lon: iLon };
+            activeDate = new Date(seg.p1.time.getTime() + (seg.p2.time.getTime() - seg.p1.time.getTime()) * f);
+          }
+          ctx.moveTo(p1xy[0], p1xy[1]);
+          ctx.lineTo(p2xy[0], p2xy[1]);
+        }
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isOutro) {
+        activeDate = state.trips[state.trips.length - 1].endDate;
+        headPt = null;
+      }
+
+      // 6. Bright Glowing White Moving Tip Dot
+      if (headPt && !isOutro) {
+        const dHome = state.home ? haversineKm(headPt.lat, headPt.lon, state.home.lat, state.home.lon) : 999;
+        if (dHome > HOME_MASK_KM) {
+          const [hx, hy] = proj(headPt.lon, headPt.lat);
+          ctx.save();
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 7. Unlocked Unique Cities
+      const unlockedCities = state.uniqueCities.filter((c) => !c.hidden && c.name.trim() && (isOutro || sec >= c.unlockSec));
+
+      // 8. Continent-Grouped Side List
+      let sideListBox = null;
+      if (state.labelMode !== 'map' && unlockedCities.length > 0) {
+        sideListBox = drawContinentSideList(unlockedCities, isOutro);
+      }
+
+      // 9. Persistent Map Labels with Collision Solver & Leader Lines
+      if (state.labelMode !== 'side' && unlockedCities.length > 0) {
+        drawPersistentMapLabels(unlockedCities, proj, sideListBox, isOutro);
+      }
+
+      // 10. Top Safe Zone HUD
+      const recapTitle = state.selectedYear === 'ALL' ? 'ALL-TIME TRAVEL RECAP' : `${state.selectedYear} TRAVEL RECAP`;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillStyle = '#00f5d4';
+      ctx.fillText(isOutro ? recapTitle : activeTripLabel.toUpperCase(), CANVAS_W / 2, 236);
+
+      ctx.font = '900 48px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 14;
+      ctx.fillText(isOutro ? 'YEAR IN REVIEW' : formatMonthYear(activeDate), CANVAS_W / 2, 286);
+      ctx.restore();
+
+      // 11. Bottom Safe Zone HUD
+      if (!isOutro) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 84px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 245, 212, 0.45)';
+        ctx.shadowBlur = 22;
+        ctx.fillText(`${Math.round(cumulativeKm).toLocaleString()} km`, CANVAS_W / 2, 1410);
+
+        ctx.shadowBlur = 0;
+        ctx.font = '700 24px Inter, sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${tripsShown} ${tripsShown === 1 ? 'TRIP' : 'TRIPS'} • CUMULATIVE DISTANCE`, CANVAS_W / 2, 1468);
+        ctx.restore();
+      } else {
+        drawOutroCard(outroAlpha, unlockedCities.length);
+      }
+
+      // 12. Optional Safe-Zone Guides
+      if (state.showSafeZones && !state.isExporting && !state.isCleanMode) {
+        drawSafeZones();
+      }
+    }
+
+    function drawContinentSideList(unlockedCities, isOutro) {
+      const groups = [];
+      const groupMap = new Map();
+      for (const c of unlockedCities) {
+        let g = groupMap.get(c.continent);
+        if (!g) {
+          g = { continent: c.continent, cities: [] };
+          groupMap.set(c.continent, g);
+          groups.push(g);
+        }
+        g.cities.push(c);
+      }
+
+      const panelX = 116;
+      const panelY = 370;
+      const panelW = 284;
+      const maxBottomY = isOutro ? 1205 : 1340;
+      const maxPanelH = maxBottomY - panelY;
+
+      let headerH = 34;
+      let rowH = 32;
+      let cityFont = 21;
+      let headerFont = 16;
+      const padY = 20;
+
+      const rawH = padY * 2 + groups.length * (headerH + 6) + unlockedCities.length * rowH;
+      if (rawH > maxPanelH) {
+        const scale = Math.max(0.58, (maxPanelH - padY * 2) / (rawH - padY * 2));
+        headerH = Math.floor(headerH * scale);
+        rowH = Math.floor(rowH * scale);
+        cityFont = Math.max(14, Math.floor(cityFont * scale));
+        headerFont = Math.max(12, Math.floor(headerFont * scale));
+      }
+
+      const panelH = Math.min(maxPanelH, padY * 2 + groups.length * (headerH + 4) + unlockedCities.length * rowH);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.76)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(panelX, panelY, panelW, panelH, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(panelX, panelY, panelW, panelH, 20);
+      ctx.clip();
+
+      let curY = panelY + padY;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      for (const g of groups) {
+        const accent = CONTINENT_COLORS[g.continent] || '#00f5d4';
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(panelX + 16, curY + headerH * 0.22, 4, headerH * 0.56, 2);
+        ctx.fill();
+
+        ctx.font = `800 ${headerFont}px Inter, sans-serif`;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(g.continent, panelX + 28, curY + headerH / 2);
+        curY += headerH + 2;
+
+        ctx.font = `700 ${cityFont}px Inter, sans-serif`;
+        for (const city of g.cities) {
+          const cy = curY + rowH / 2;
+          ctx.save();
+          ctx.fillStyle = city.color;
+          ctx.shadowColor = city.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(panelX + 24, cy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(city.name, panelX + 38, cy, panelW - 52);
+          curY += rowH;
+        }
+        curY += 2;
+      }
+
+      ctx.restore();
+      return { x: panelX - 10, y: panelY - 10, w: panelW + 20, h: panelH + 20 };
+    }
+
+    function drawPersistentMapLabels(unlockedCities, proj, sideListBox, isOutro) {
+      const placedBoxes = [];
+      if (sideListBox) placedBoxes.push(sideListBox);
+
+      const safeLeft = 116;
+      const safeRight = CANVAS_W - 116;
+      const safeTop = 330;
+      const safeBottom = isOutro ? 1205 : 1340;
+
+      const overlaps = (a, b) => !(
+        a.x + a.w < b.x ||
+        a.x > b.x + b.w ||
+        a.y + a.h < b.y ||
+        a.y > b.y + b.h
+      );
+
+      const offsets = [
+        [16, 0], [16, -24], [16, 24], [-16, 0], [-16, -24], [-16, 24],
+        [0, -28], [0, 28],
+        [36, -42], [36, 42], [-36, -42], [-36, 42],
+        [64, -22], [64, 22], [-64, -22], [-64, 22],
+        [0, -64], [0, 64],
+        [85, -55], [85, 55], [-85, -55], [-85, 55],
+        [115, 0], [-115, 0], [115, -75], [115, 75],
+      ];
+
+      ctx.save();
+      ctx.font = '700 22px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+
+      for (const city of unlockedCities) {
+        const [px, py] = proj(city.lon, city.lat);
+        if (px < 40 || px > CANVAS_W - 40 || py < 260 || py > 1420) continue;
+
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = city.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const textW = ctx.measureText(city.name).width;
+        const boxW = textW + 14;
+        const boxH = 28;
+
+        let chosen = null;
+        for (const [dx, dy] of offsets) {
+          const alignRight = dx < 0;
+          const bx = alignRight ? px + dx - boxW : (dx === 0 ? px - boxW / 2 : px + dx);
+          const by = py + dy - boxH / 2;
+
+          if (bx < safeLeft || bx + boxW > safeRight || by < safeTop || by + boxH > safeBottom) continue;
+
+          const cand = { x: bx, y: by, w: boxW, h: boxH, dx, dy, alignRight };
+          if (!placedBoxes.some((b) => overlaps(cand, b))) {
+            chosen = cand;
+            break;
+          }
+        }
+
+        if (!chosen) {
+          const bx = Math.max(safeLeft, Math.min(safeRight - boxW, px + 14));
+          const by = Math.max(safeTop, Math.min(safeBottom - boxH, py - boxH / 2));
+          chosen = { x: bx, y: by, w: boxW, h: boxH, dx: bx - px, dy: by - py, alignRight: false };
+        }
+
+        placedBoxes.push(chosen);
+
+        const labelCenterX = chosen.x + chosen.w / 2;
+        const labelCenterY = chosen.y + chosen.h / 2;
+        const distFromPin = Math.hypot(labelCenterX - px, labelCenterY - py);
+
+        if (distFromPin > 34) {
+          const anchorX = chosen.alignRight ? chosen.x + chosen.w - 4 : (chosen.dx === 0 ? labelCenterX : chosen.x + 4);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(anchorX, labelCenterY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.textAlign = 'left';
+        const tx = chosen.x + 7;
+        const ty = labelCenterY;
+
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = 'rgba(7, 11, 20, 0.94)';
+        ctx.lineJoin = 'round';
+        ctx.strokeText(city.name, tx, ty);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(city.name, tx, ty);
+      }
+
+      ctx.restore();
+    }
+
+    function drawOutroCard(alpha, cityCount) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const w = 840, h = 250;
+      const x = (CANVAS_W - w) / 2;
+      const y = 1230;
+
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.92)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 30);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillStyle = '#00f5d4';
+      ctx.fillText(state.dateRangeText, CANVAS_W / 2, y + 50);
+
+      const c1 = x + w * 0.22;
+      const c2 = x + w * 0.54;
+      const c3 = x + w * 0.82;
+
+      ctx.font = '900 56px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(Math.round(state.totalKm).toLocaleString(), c1, y + 146);
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('KILOMETRES', c1, y + 198);
+
+      ctx.font = '900 56px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(state.trips.length), c2, y + 146);
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(state.trips.length === 1 ? 'TRIP' : 'TRIPS', c2, y + 198);
+
+      ctx.font = '900 56px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(cityCount), c3, y + 146);
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(cityCount === 1 ? 'CITY' : 'CITIES', c3, y + 198);
+      ctx.restore();
+    }
+
+    function drawSafeZones() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+      ctx.setLineDash([14, 10]);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(110, 210, CANVAS_W - 220, CANVAS_H - 210 - 420);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+      ctx.font = '700 22px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('INSTAGRAM REELS SAFE ZONE (Hidden on Export)', 120, 192);
+      ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // PLAYBACK & SCRUBBER CONTROLS
+    // ----------------------------------------------------------------------------
+    function updateTimeReadout() {
+      timeCurrent.textContent = formatTime(state.currentSec);
+      timeTotal.textContent = formatTime(state.durationSec);
+      timeScrubber.value = Math.round((state.currentSec / state.durationSec) * 1000);
+    }
+
+    function startPreview() {
+      if (state.currentSec >= state.durationSec) state.currentSec = 0;
+      state.isPlaying = true;
+      state.lastTs = performance.now();
+      playPauseLabel.textContent = '⏸ Pause Preview';
+      state.rafId = requestAnimationFrame(tickPreview);
+    }
+
+    function pausePreview() {
+      state.isPlaying = false;
+      playPauseLabel.textContent = '▶ Play Preview';
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+    }
+
+    function tickPreview(now) {
+      if (!state.isPlaying) return;
+      const dt = (now - state.lastTs) / 1000;
+      state.lastTs = now;
+      state.currentSec += dt;
+
+      if (state.currentSec >= state.durationSec) {
+        state.currentSec = state.durationSec;
+        renderFrame(state.currentSec);
+        updateTimeReadout();
+        pausePreview();
+        return;
+      }
+
+      renderFrame(state.currentSec);
+      updateTimeReadout();
+      state.rafId = requestAnimationFrame(tickPreview);
+    }
+
+    timeScrubber.addEventListener('input', () => {
+      pausePreview();
+      state.currentSec = (parseInt(timeScrubber.value, 10) / 1000) * state.durationSec;
+      renderFrame(state.currentSec);
+      timeCurrent.textContent = formatTime(state.currentSec);
+    });
+
+    // ----------------------------------------------------------------------------
+    // CLEAN FULLSCREEN (IPHONE SCREEN RECORD MODE)
+    // ----------------------------------------------------------------------------
+    function openCleanMode() {
+      pausePreview();
+      state.isCleanMode = true;
+      state.currentSec = 0;
+
+      canvas.style.width = 'auto';
+      canvas.style.height = 'auto';
+      canvas.style.maxWidth = '100vw';
+      canvas.style.maxHeight = '100vh';
+      canvas.style.aspectRatio = '9 / 16';
+      cleanCanvasHost.appendChild(canvas);
+      cleanModal.classList.add('open');
+
+      renderFrame(0);
+
+      let n = 3;
+      cleanCountdown.style.opacity = '1';
+      cleanCountdown.textContent = `Starting in ${n}… (Tap anywhere to exit)`;
+
+      const iv = setInterval(() => {
+        n--;
+        if (n > 0) {
+          cleanCountdown.textContent = `Starting in ${n}… (Tap anywhere to exit)`;
+        } else {
+          clearInterval(iv);
+          cleanCountdown.style.opacity = '0';
+          const startTs = performance.now();
+          const totalMs = state.durationSec * 1000;
+
+          function step(now) {
+            if (!state.isCleanMode) return;
+            const elapsed = now - startTs;
+            const sec = Math.min(state.durationSec, elapsed / 1000);
+            state.currentSec = sec;
+            renderFrame(sec);
+            if (elapsed < totalMs) {
+              state.rafId = requestAnimationFrame(step);
+            } else {
+              const t = setTimeout(() => {
+                if (state.isCleanMode) {
+                  cleanCountdown.textContent = 'Finished • Tap anywhere to exit';
+                  cleanCountdown.style.opacity = '0.9';
+                }
+              }, 2500);
+              state.cleanTimers.push(t);
+            }
+          }
+          state.rafId = requestAnimationFrame(step);
+        }
+      }, 1000);
+      state.cleanTimers.push(iv);
+    }
+
+    function closeCleanMode() {
+      if (!state.isCleanMode) return;
+      state.isCleanMode = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      for (const t of state.cleanTimers) { clearInterval(t); clearTimeout(t); }
+      state.cleanTimers = [];
+
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.style.maxWidth = '';
+      canvas.style.maxHeight = '';
+      canvas.style.aspectRatio = '';
+      previewCanvasHost.appendChild(canvas);
+      cleanModal.classList.remove('open');
+
+      renderFrame(state.currentSec);
+      updateTimeReadout();
+    }
+
+    cleanModal.addEventListener('click', closeCleanMode);
+
+    // ----------------------------------------------------------------------------
+    // VIDEO EXPORT (REQUESTANIMATIONFRAME + PERFORMANCE.NOW)
+    // ----------------------------------------------------------------------------
+    function exportVideo() {
+      if (state.isExporting) return;
+      pausePreview();
+      exportFallbackBanner.classList.add('hidden');
+
+      if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+        exportFallbackBanner.classList.remove('hidden');
+        return;
+      }
+
+      const mimes = [
+        { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' },
+      ];
+      let chosen = null;
+      for (const m of mimes) {
+        try {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m.mime)) {
+            chosen = m;
+            break;
+          }
+        } catch (_) {}
+      }
+
+      let stream, recorder;
+      try {
+        stream = canvas.captureStream(30);
+        recorder = chosen
+          ? new MediaRecorder(stream, { mimeType: chosen.mime, videoBitsPerSecond: 8_000_000 })
+          : new MediaRecorder(stream);
+      } catch (_) {
+        exportFallbackBanner.classList.remove('hidden');
+        return;
+      }
+
+      const finalMime = chosen ? chosen.mime : (recorder.mimeType || 'video/mp4');
+      const finalExt = finalMime.includes('webm') ? 'webm' : 'mp4';
+
+      state.isExporting = true;
+      exportBtnLabel.textContent = 'Rendering 1080×1920…';
+      exportProgressBox.classList.remove('hidden');
+      exportProgressFill.style.width = '0%';
+      exportPctText.textContent = '0%';
+      exportStatusText.textContent = 'Rendering 1080×1920…';
+
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        state.isExporting = false;
+        exportBtnLabel.textContent = '⬇ Render & Download Video (1080×1920)';
+        exportProgressBox.classList.add('hidden');
+        renderFrame(state.currentSec);
+
+        if (chunks.length === 0) {
+          exportFallbackBanner.classList.remove('hidden');
+          return;
+        }
+        const blob = new Blob(chunks, { type: finalMime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const yrTag = state.selectedYear === 'ALL' ? 'all_years' : state.selectedYear;
+        a.download = `travel_recap_${yrTag}.${finalExt}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      };
+
+      try { recorder.start(250); } catch (_) { recorder.start(); }
+
+      const startTs = performance.now();
+      const totalMs = state.durationSec * 1000;
+
+      function tickExport(now) {
+        const elapsed = now - startTs;
+        const sec = Math.min(state.durationSec, elapsed / 1000);
+        state.currentSec = sec;
+        renderFrame(sec);
+        updateTimeReadout();
+
+        const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+        exportPctText.textContent = `${pct}%`;
+        exportProgressFill.style.width = `${pct}%`;
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(tickExport);
+        } else {
+          exportStatusText.textContent = 'Finalizing file…';
+          setTimeout(() => {
+            try { if (recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+          }, 200);
+        }
+      }
+
+      requestAnimationFrame(tickExport);
+    }
+
+    // ----------------------------------------------------------------------------
+    // EVENT LISTENERS
+    // ----------------------------------------------------------------------------
+    playPauseBtn.addEventListener('click', () => {
+      if (state.isPlaying) pausePreview();
+      else startPreview();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      pausePreview();
+      state.currentSec = 0;
+      renderFrame(0);
+      updateTimeReadout();
+      startPreview();
+    });
+
+    exportBtn.addEventListener('click', exportVideo);
+    cleanModeBtn.addEventListener('click', openCleanMode);
+    sampleBtn.addEventListener('click', loadGenericDemo);
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      fileInput.value = '';
+      if (!file) return;
+
+      statError.classList.add('hidden');
+      if (file.size === 0) {
+        statFile.textContent = file.name;
+        statError.textContent = 'File is 0 bytes. Open the Files app and download it from iCloud first.';
+        statError.classList.remove('hidden');
+        return;
+      }
+      if (file.name.toLowerCase().endsWith('.zip')) {
+        statFile.textContent = file.name;
+        statError.textContent = 'ZIP file detected. Unzip Timeline.json first before selecting it.';
+        statError.classList.remove('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        statError.textContent = 'Could not read this file. Make sure it is downloaded locally on your device.';
+        statError.classList.remove('hidden');
+      };
+      reader.onload = (ev) => {
+        let text = String(ev.target.result || '');
+        if (text.startsWith('PK\u0003\u0004')) {
+          statError.textContent = 'ZIP archive detected. Unzip this file first.';
+          statError.classList.remove('hidden');
+          return;
+        }
+        text = text.replace(/^\uFEFF/, '').trim();
+        try {
+          const json = JSON.parse(text);
+          processTimeline(json, file.name, true);
+        } catch (err) {
+          statFile.textContent = file.name;
+          statError.textContent = `Invalid JSON: ${err.message}`;
+          statError.classList.remove('hidden');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function wirePillGroup(containerId, onSelect) {
+      const group = document.getElementById(containerId);
+      const btns = Array.from(group.querySelectorAll('button'));
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          onSelect(btn.dataset.val);
+        });
+      });
+    }
+
+    wirePillGroup('labelModePills', (val) => {
+      state.labelMode = val;
+      renderFrame(state.currentSec);
+    });
+
+    wirePillGroup('cameraPills', (val) => {
+      state.cameraMode = val;
+      renderFrame(state.currentSec);
+    });
+
+    wirePillGroup('distancePills', (val) => {
+      state.minTripKm = parseInt(val, 10);
+      if (state.rawJson) processTimeline(state.rawJson, state.fileName, false);
+    });
+
+    wirePillGroup('durationPills', (val) => {
+      state.durationSec = parseInt(val, 10);
+      assignTripTimings(state.trips, state.uniqueCities);
+      if (state.currentSec > state.durationSec) state.currentSec = 0;
+      updateTimeReadout();
+      renderFrame(state.currentSec);
+    });
+
+    wirePillGroup('safeZonePills', (val) => {
+      state.showSafeZones = val === 'on';
+      renderFrame(state.currentSec);
+    });
+
+    window.onload = () => {
+      loadGenericDemo();
+    };
+  </script>
+</body>
+</html>
